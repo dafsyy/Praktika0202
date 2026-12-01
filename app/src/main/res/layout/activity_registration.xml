@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5EFE5"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp">
+
+        <!-- Верхняя панель -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp">
+
+            <ImageView
+                android:id="@+id/backButton"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_centerVertical="true"
+                android:src="@drawable/ic_back"
+                android:contentDescription="Назад"
+                android:scaleType="centerInside"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:text="Регистрация"
+                android:textColor="#252A27"
+                android:textSize="16sp"
+                android:textStyle="bold"/>
+
+        </RelativeLayout>
+
+        <!-- Аватар -->
+        <ImageView
+            android:id="@+id/avatar"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_registration_avatar"
+            android:src="@drawable/ic_registration_person"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Аватар пользователя"/>
+
+        <!-- Заголовок -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Создать аккаунт"
+            android:textColor="#194D35"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:gravity="center"/>
+
+        <!-- Подзаголовок -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Заполните данные для регистрации"
+            android:textColor="#68716B"
+            android:textSize="11sp"
+            android:gravity="center"/>
+
+        <!-- Поле имени -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="35dp"
+            android:layout_marginBottom="7dp"
+            android:text="Имя и фамилия"
+            android:textColor="#252A27"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+
+        <EditText
+            android:id="@+id/nameInput"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_registration_input"
+            android:hint="Александр Иванов"
+            android:textColor="#252A27"
+            android:textColorHint="#A1A9A2"
+            android:textSize="12sp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true"
+            android:inputType="textPersonName"
+            android:autofillHints="name"/>
+
+        <!-- Поле почты -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="7dp"
+            android:text="Электронная почта"
+            android:textColor="#252A27"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+
+        <EditText
+            android:id="@+id/emailInput"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_registration_input"
+            android:hint="example@mail.com"
+            android:textColor="#252A27"
+            android:textColorHint="#A1A9A2"
+            android:textSize="12sp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true"
+            android:inputType="textEmailAddress"
+            android:autofillHints="emailAddress"/>
+
+        <!-- Поле пароля -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="7dp"
+            android:text="Пароль"
+            android:textColor="#252A27"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_registration_input">
+
+            <EditText
+                android:id="@+id/passwordInput"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_toStartOf="@id/passwordVisibility"
+                android:background="@null"
+                android:hint="Не менее 8 символов"
+                android:textColor="#252A27"
+                android:textColorHint="#A1A9A2"
+                android:textSize="12sp"
+                android:paddingStart="16dp"
+                android:paddingEnd="4dp"
+                android:singleLine="true"
+                android:inputType="textPassword"
+                android:autofillHints="newPassword"/>
+
+            <ImageView
+                android:id="@+id/passwordVisibility"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:layout_alignParentEnd="true"
+                android:padding="13dp"
+                android:src="@drawable/ic_visibility"
+                android:contentDescription="Показать пароль"/>
+
+        </RelativeLayout>
+
+        <!-- Согласие с условиями -->
+        <CheckBox
+            android:id="@+id/termsCheckbox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:buttonTint="#BFC9BE"
+            android:text="Я согласен(на) с условиями использования"
+            android:textColor="#68716B"
+            android:textSize="10sp"
+            android:padding="0dp"
+            android:minHeight="28dp"/>
+
+        <!-- Кнопка регистрации -->
+        <TextView
+            android:id="@+id/registerButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_registration_button"
+            android:gravity="center"
+            android:text="Зарегистрироваться"
+            android:textColor="#FFFEFB"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
+
+        <!-- Переход ко входу -->
+        <TextView
+            android:id="@+id/loginLink"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Уже есть аккаунт? Войти"
+            android:textColor="#194D35"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+
+    </LinearLayout>
+
+</ScrollView>
