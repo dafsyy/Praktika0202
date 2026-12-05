@@ -12,6 +12,7 @@
         android:layout_width="28dp"
         android:layout_height="28dp"
         android:layout_marginStart="24dp"
+        android:layout_marginTop="32dp"
         android:src="@drawable/ic_back"
         android:contentDescription="Назад"
         app:layout_constraintTop_toTopOf="parent"
@@ -65,17 +66,14 @@
                     android:background="@drawable/bg_book_cover_outer"
                     android:padding="15dp">
 
-                    <TextView
+                    <ImageView
+                        android:id="@+id/bookCoverImage"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_book_cover_inner"
-                        android:gravity="center"
-                        android:text="МАСТЕР\n\nИ\n\nМАРГАРИТА"
-                        android:textColor="#194D35"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.03"
-                        android:padding="5dp"/>
+                        android:scaleType="centerCrop"
+                        android:clipToOutline="true"
+                        android:contentDescription="Обложка книги" />
 
                 </FrameLayout>
 

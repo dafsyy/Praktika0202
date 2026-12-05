@@ -1,4 +1,3 @@
-
 package com.example.libra.ui.auth
 
 import android.content.Intent
@@ -48,9 +47,59 @@ class AuthorizationActivity : AppCompatActivity() {
         passwordVisibility.setOnClickListener {
             togglePasswordVisibility()
         }
+
+        checkSavedSession()
     }
 
+    // ПРОВЕРКА СОХРАНЁННОЙ СЕССИИ
+
+    private fun checkSavedSession() {
+
+        val token = AuthRepository.getToken(this)
+
+        if (token.isNullOrBlank()) {
+            return
+        }
+
+        loginButton.isEnabled = false
+        registerLink.isEnabled = false
+        loginButton.text = "Проверка сессии..."
+
+        AuthRepository.refreshSession(this) { result ->
+
+            if (isFinishing || isDestroyed) return@refreshSession
+
+            result.onSuccess {
+                openMainScreen()
+            }
+
+            result.onFailure { error ->
+
+                loginButton.isEnabled = true
+                registerLink.isEnabled = true
+                loginButton.text = "Войти"
+
+                if (AuthRepository.getToken(this) == null) {
+                    Toast.makeText(
+                        this,
+                        "Сессия истекла. Войдите снова.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        this,
+                        "Не удалось проверить сессию. Проверьте интернет.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    // ВХОД
+
     private fun login() {
+
         val email = emailInput.text.toString().trim()
         val password = passwordInput.text.toString()
 
@@ -79,17 +128,7 @@ class AuthorizationActivity : AppCompatActivity() {
             loginButton.text = "Войти"
 
             result.onSuccess {
-                Toast.makeText(
-                    this,
-                    "Добро пожаловать!",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                val intent = Intent(this, MainActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-
-                startActivity(intent)
+                openMainScreen()
             }
 
             result.onFailure { error ->
@@ -101,8 +140,22 @@ class AuthorizationActivity : AppCompatActivity() {
             }
         }
     }
+    // ОТКРЫТИЕ ГЛАВНОГО ЭКРАНА
+
+    private fun openMainScreen() {
+
+        val intent = Intent(this, MainActivity::class.java)
+
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+        startActivity(intent)
+    }
+
+    // ПОКАЗ И СКРЫТИЕ ПАРОЛЯ
 
     private fun togglePasswordVisibility() {
+
         passwordVisible = !passwordVisible
 
         passwordInput.transformationMethod =
@@ -115,6 +168,10 @@ class AuthorizationActivity : AppCompatActivity() {
         passwordInput.setSelection(passwordInput.text.length)
 
         passwordVisibility.contentDescription =
-            if (passwordVisible) "Скрыть пароль" else "Показать пароль"
+            if (passwordVisible) {
+                "Скрыть пароль"
+            } else {
+                "Показать пароль"
+            }
     }
 }

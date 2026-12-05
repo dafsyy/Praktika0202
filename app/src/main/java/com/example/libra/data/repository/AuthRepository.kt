@@ -31,6 +31,13 @@ object AuthRepository {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    private class ApiException(
+        message: String,
+        val statusCode: Int
+    ) : Exception(message)
+
+    // РЕГИСТРАЦИЯ
+
     fun register(
         context: Context,
         name: String,
@@ -43,7 +50,6 @@ object AuthRepository {
 
                 val username = generateUsername(email)
 
-                // Создание пользователя
                 val registrationData = JSONObject().apply {
                     put("name", name)
                     put("username", username)
@@ -57,7 +63,6 @@ object AuthRepository {
                     registrationData
                 )
 
-                // Автоматическая авторизация
                 val loginData = JSONObject().apply {
                     put("identity", email)
                     put("password", password)
@@ -79,6 +84,8 @@ object AuthRepository {
             }
         }
     }
+
+    // АВТОРИЗАЦИЯ
 
     fun login(
         context: Context,
@@ -111,11 +118,55 @@ object AuthRepository {
         }
     }
 
+    // ПРОВЕРКА И ОБНОВЛЕНИЕ СОХРАНЁННОЙ СЕССИИ
+
+    fun refreshSession(
+        context: Context,
+        callback: (Result<AuthUser>) -> Unit
+    ) {
+        executor.execute {
+            val result = runCatching {
+
+                val token = getToken(context)
+                    ?: throw Exception("Сохранённая сессия не найдена")
+
+                val response = postRequest(
+                    "${ApiConfig.API_URL}collections/users/auth-refresh",
+                    JSONObject(),
+                    token
+                )
+
+                val user = parseUser(response)
+                saveSession(context, response, user)
+
+                user
+            }
+
+// Удаляем сессию только если сервер явно
+// отклонил токен как недействительный.
+            result.exceptionOrNull()?.let { error ->
+                if (error is ApiException &&
+                    error.statusCode in 400..499
+                ) {
+                    logout(context)
+                }
+            }
+
+            mainHandler.post {
+                callback(result)
+            }
+        }
+    }
+
+    // ПОЛУЧЕНИЕ ТОКЕНА
+
     fun getToken(context: Context): String? {
         return context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_TOKEN, null)
     }
+
+    // ПОЛУЧЕНИЕ СОХРАНЁННОГО ПОЛЬЗОВАТЕЛЯ
 
     fun getSavedUser(context: Context): AuthUser? {
         val prefs = context.applicationContext
@@ -133,6 +184,8 @@ object AuthRepository {
         )
     }
 
+    // ВЫХОД ИЗ АККАУНТА
+
     fun logout(context: Context) {
         context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -140,6 +193,8 @@ object AuthRepository {
             .clear()
             .apply()
     }
+
+    // ГЕНЕРАЦИЯ USERNAME
 
     private fun generateUsername(email: String): String {
         val base = email.substringBefore("@")
@@ -153,6 +208,8 @@ object AuthRepository {
 
         return "${base}_$suffix"
     }
+
+    // СОХРАНЕНИЕ СЕССИИ
 
     private fun saveSession(
         context: Context,
@@ -173,6 +230,8 @@ object AuthRepository {
             .apply()
     }
 
+    // ПОЛУЧЕНИЕ ДАННЫХ ПОЛЬЗОВАТЕЛЯ ИЗ ОТВЕТА
+
     private fun parseUser(response: JSONObject): AuthUser {
         val record = response.getJSONObject("record")
 
@@ -185,9 +244,12 @@ object AuthRepository {
         )
     }
 
+    // HTTP POST ЗАПРОС
+
     private fun postRequest(
         requestUrl: String,
-        data: JSONObject
+        data: JSONObject,
+        authToken: String? = null
     ): JSONObject {
 
         val connection =
@@ -209,6 +271,13 @@ object AuthRepository {
                 "application/json"
             )
 
+            if (authToken != null) {
+                connection.setRequestProperty(
+                    "Authorization",
+                    authToken
+                )
+            }
+
             OutputStreamWriter(
                 connection.outputStream,
                 Charsets.UTF_8
@@ -216,7 +285,6 @@ object AuthRepository {
                 writer.write(data.toString())
                 writer.flush()
             }
-
             val responseCode = connection.responseCode
 
             val responseText = if (responseCode in 200..299) {
@@ -230,23 +298,21 @@ object AuthRepository {
             }
 
             if (responseCode !in 200..299) {
-
-                val errorMessage = try {
-                    val errorJson = JSONObject(responseText)
-                    val details = errorJson.optJSONObject("data")
+                val message = try {
+                    val json = JSONObject(responseText)
+                    val details = json.optJSONObject("data")
 
                     if (details != null && details.length() > 0) {
                         val messages = mutableListOf<String>()
-
                         val keys = details.keys()
 
                         while (keys.hasNext()) {
                             val key = keys.next()
-                            val fieldError = details.optJSONObject(key)
+                            val field = details.optJSONObject(key)
 
-                            if (fieldError != null) {
+                            if (field != null) {
                                 messages.add(
-                                    "$key: ${fieldError.optString("message")}"
+                                    "$key: ${field.optString("message")}"
                                 )
                             }
                         }
@@ -254,23 +320,16 @@ object AuthRepository {
                         if (messages.isNotEmpty()) {
                             messages.joinToString("\n")
                         } else {
-                            errorJson.optString(
-                                "message",
-                                "Ошибка HTTP $responseCode"
-                            )
+                            json.optString("message", "Ошибка сервера")
                         }
                     } else {
-                        errorJson.optString(
-                            "message",
-                            "Ошибка HTTP $responseCode"
-                        )
+                        json.optString("message", "Ошибка сервера")
                     }
-
                 } catch (_: Exception) {
-                    "Ошибка HTTP $responseCode: $responseText"
+                    responseText
                 }
 
-                throw Exception(errorMessage)
+                throw ApiException(message, responseCode)
             }
 
             return JSONObject(responseText)
