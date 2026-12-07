@@ -12,6 +12,7 @@
         android:layout_width="28dp"
         android:layout_height="28dp"
         android:layout_marginStart="24dp"
+        android:layout_marginTop="45dp"
         android:src="@drawable/ic_back"
         android:contentDescription="Назад"
         app:layout_constraintStart_toStartOf="parent"
@@ -78,7 +79,6 @@
                     android:layout_marginStart="8dp"
                     android:background="@android:color/transparent"
                     android:hint="Название книги или автор"
-                    android:text="Мастер и Маргарита"
                     android:textColor="#252A27"
                     android:textColorHint="#84908A"
                     android:textSize="15sp"
@@ -121,37 +121,32 @@
 
             </LinearLayout>
 
-            <!-- Результат 1 -->
-            <include
-                android:id="@+id/bookResult1"
-                layout="@layout/item_search_book"
-                android:layout_width="match_parent"
-                android:layout_height="116dp"
-                android:layout_marginTop="22dp"/>
 
-            <!-- Результат 2 -->
-            <include
-                android:id="@+id/bookResult2"
-                layout="@layout/item_search_book"
-                android:layout_width="match_parent"
-                android:layout_height="116dp"
-                android:layout_marginTop="12dp"/>
+            <ProgressBar
+                android:id="@+id/searchProgress"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="#194D35"
+                android:visibility="gone" />
 
-            <!-- Результат 3 -->
-            <include
-                android:id="@+id/bookResult3"
-                layout="@layout/item_search_book"
+            <TextView
+                android:id="@+id/searchMessage"
                 android:layout_width="match_parent"
-                android:layout_height="116dp"
-                android:layout_marginTop="12dp"/>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:textColor="#84908A"
+                android:textSize="15sp"
+                android:visibility="gone" />
 
-            <!-- Результат 4 -->
-            <include
-                android:id="@+id/bookResult4"
-                layout="@layout/item_search_book"
+            <LinearLayout
+                android:id="@+id/searchResultsContainer"
                 android:layout_width="match_parent"
-                android:layout_height="116dp"
-                android:layout_marginTop="12dp"/>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:orientation="vertical" />
 
         </LinearLayout>
 

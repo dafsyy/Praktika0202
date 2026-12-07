@@ -32,6 +32,8 @@ android {
 }
 
 dependencies {
+    implementation("com.github.yalantis:ucrop:2.2.11")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

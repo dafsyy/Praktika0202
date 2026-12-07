@@ -1,3 +1,4 @@
+
 package com.example.libra
 
 import android.graphics.BitmapFactory
@@ -48,10 +49,12 @@ class BookDetailsActivity : AppCompatActivity() {
                 putExtra(EXTRA_AUTHOR, book.author)
                 putExtra(EXTRA_YEAR, book.year ?: -1)
                 putExtra(EXTRA_DESCRIPTION, book.description)
+
                 putExtra(
                     EXTRA_COVER,
                     BookRepository.getCoverUrl(book)
                 )
+
                 putExtra(EXTRA_CATEGORY, book.categoryName)
                 putExtra(EXTRA_GENRE, book.genre)
                 putExtra(EXTRA_AVAILABLE, book.availableCopies)
@@ -70,12 +73,10 @@ class BookDetailsActivity : AppCompatActivity() {
     }
 
     private fun initializeViews() {
-
         bookCoverImage = findViewById(R.id.bookCoverImage)
     }
 
     private fun displayBookInformation() {
-
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
         val author = intent.getStringExtra(EXTRA_AUTHOR).orEmpty()
         val description = intent.getStringExtra(EXTRA_DESCRIPTION)
@@ -133,22 +134,69 @@ class BookDetailsActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
+        findViewById<TextView>(R.id.reserveButton)
+            .setOnClickListener {
+
+                val available = intent.getIntExtra(
+                    EXTRA_AVAILABLE,
+                    0
+                )
+
+                if (available <= 0) {
+                    Toast.makeText(
+                        this,
+                        "Нет доступных экземпляров",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnClickListener
+                }
+
+                val bookingIntent = android.content.Intent(
+                    this,
+                    BookingActivity::class.java
+                ).apply {
+
+                    putExtra(
+                        BookingActivity.EXTRA_BOOK_ID,
+                        intent.getStringExtra(EXTRA_ID)
+                    )
+
+                    putExtra(
+                        BookingActivity.EXTRA_BOOK_TITLE,
+                        intent.getStringExtra(EXTRA_TITLE)
+                    )
+
+                    putExtra(
+                        BookingActivity.EXTRA_BOOK_AUTHOR,
+                        intent.getStringExtra(EXTRA_AUTHOR)
+                    )
+
+                    putExtra(
+                        BookingActivity.EXTRA_AVAILABLE,
+                        available
+                    )
+
+                    putExtra(
+                        BookingActivity.EXTRA_COVER,
+                        intent.getStringExtra(EXTRA_COVER)
+                    )
+                }
+
+                startActivity(bookingIntent)
+            }
     }
 
     private fun loadCover() {
-
         val coverUrl = intent.getStringExtra(EXTRA_COVER)
             ?: return
 
         executor.execute {
-
             try {
-
                 val connection =
                     URL(coverUrl).openConnection() as HttpURLConnection
 
                 try {
-
                     connection.requestMethod = "GET"
                     connection.connectTimeout = 10000
                     connection.readTimeout = 15000
@@ -156,13 +204,11 @@ class BookDetailsActivity : AppCompatActivity() {
                     connection.connect()
 
                     if (connection.responseCode in 200..299) {
-
                         val bitmap = connection.inputStream.use {
                             BitmapFactory.decodeStream(it)
                         }
 
                         mainHandler.post {
-
                             if (!isFinishing && !isDestroyed &&
                                 bitmap != null
                             ) {
@@ -170,13 +216,10 @@ class BookDetailsActivity : AppCompatActivity() {
                             }
                         }
                     }
-
                 } finally {
                     connection.disconnect()
                 }
-
             } catch (e: Exception) {
-
                 android.util.Log.e(
                     "LIBRA_DETAILS",
                     "Ошибка загрузки обложки: ${e.message}",

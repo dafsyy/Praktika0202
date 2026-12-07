@@ -12,7 +12,7 @@
         android:layout_width="28dp"
         android:layout_height="28dp"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="40dp"
         android:src="@drawable/ic_back"
         android:contentDescription="Назад"
         app:layout_constraintTop_toTopOf="parent"
@@ -54,7 +54,7 @@
             <!-- Обложка и информация -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="210dp"
+                android:layout_height="240dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
@@ -160,7 +160,7 @@
         android:layout_height="72dp"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
-        android:layout_marginBottom="80dp"
+        android:layout_marginBottom="40dp"
         android:background="@drawable/bg_book_reserve_button"
         android:gravity="center"
         android:text="Забронировать"

@@ -28,12 +28,12 @@ import com.example.libra.data.repository.BookRepository
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
+import android.content.Intent
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var booksContainer: LinearLayout
     private lateinit var categoryContainer: LinearLayout
-    private lateinit var searchInput: EditText
     private lateinit var progressBooks: ProgressBar
     private lateinit var tvBooksMessage: TextView
 
@@ -41,7 +41,6 @@ class MainActivity : AppCompatActivity() {
 
     private var allBooks: List<Book> = emptyList()
     private var selectedCategory = "Все"
-    private var searchQuery = ""
 
     private val categories = mutableListOf<String>()
 
@@ -70,7 +69,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         initViews()
-        setupSearch()
         setupNavigation()
 
         checkServerConnection()
@@ -82,20 +80,12 @@ class MainActivity : AppCompatActivity() {
 
         booksContainer = findViewById(R.id.booksContainer)
         categoryContainer = findViewById(R.id.categoryContainer)
-        searchInput = findViewById(R.id.etBookSearch)
         progressBooks = findViewById(R.id.progressBooks)
         tvBooksMessage = findViewById(R.id.tvBooksMessage)
 
         findViewById<ImageView>(R.id.ivTopSearch).setOnClickListener {
-            searchInput.requestFocus()
-
-            val imm = getSystemService(
-                android.content.Context.INPUT_METHOD_SERVICE
-            ) as android.view.inputmethod.InputMethodManager
-
-            imm.showSoftInput(
-                searchInput,
-                android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT
+            startActivity(
+                Intent(this, SearchActivity::class.java)
             )
         }
     }
@@ -264,35 +254,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Настройка поиска
-    private fun setupSearch() {
-
-        searchInput.addTextChangedListener(
-            object : TextWatcher {
-
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {}
-
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-
-                    searchQuery = s.toString().trim()
-
-                    displayBooks()
-                }
-
-                override fun afterTextChanged(s: Editable?) {}
-            }
-        )
-    }
 
     // Фильтрация и отображение книг
     private fun displayBooks() {
@@ -300,10 +261,6 @@ class MainActivity : AppCompatActivity() {
         booksContainer.removeAllViews()
 
         val filteredBooks = allBooks.filter { book ->
-
-            val matchesSearch =
-                book.title.contains(searchQuery, ignoreCase = true) ||
-                        book.author.contains(searchQuery, ignoreCase = true)
 
             val matchesCategory =
                 selectedCategory == "Все" ||
@@ -315,8 +272,7 @@ class MainActivity : AppCompatActivity() {
                             selectedCategory,
                             ignoreCase = true
                         )
-
-            matchesSearch && matchesCategory
+                 matchesCategory
         }
 
         if (filteredBooks.isEmpty()) {
@@ -443,7 +399,7 @@ class MainActivity : AppCompatActivity() {
         val status = TextView(this).apply {
 
             text = if (book.availableCopies > 0) {
-                "● Доступна: ${book.availableCopies}"
+                "● Доступно: ${book.availableCopies}"
             } else {
                 "● Нет в наличии"
             }
@@ -577,33 +533,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Нижняя навигация
+
+    // Нижняя навигация главного экрана
     private fun setupNavigation() {
-
-        findViewById<LinearLayout>(R.id.navCatalog)
-            .setOnClickListener {
-                // Уже открыт каталог
-            }
-
-        findViewById<LinearLayout>(R.id.navBookings)
-            .setOnClickListener {
-
-                Toast.makeText(
-                    this,
-                    "Раздел бронирований будет подключён следующим этапом",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-
-        findViewById<LinearLayout>(R.id.navProfile)
-            .setOnClickListener {
-
-                Toast.makeText(
-                    this,
-                    "Раздел профиля будет подключён следующим этапом",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+        BottomNavigation.setup(
+            this,
+            BottomNavigation.Tab.CATALOG
+        )
     }
+
 
     override fun onDestroy() {
 

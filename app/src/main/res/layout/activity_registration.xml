@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="#F5EFE5"
     android:fillViewport="true"
     android:scrollbars="none">
@@ -19,7 +19,9 @@
         <!-- Верхняя панель -->
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="40dp">
+            android:layout_height="40dp"
+            android:layout_marginTop="25dp"
+            >
 
             <ImageView
                 android:id="@+id/backButton"
@@ -207,6 +209,22 @@
             android:textColor="#194D35"
             android:textSize="11sp"
             android:textStyle="bold"/>
+
+        <!-- Логотип -->
+        <TextView
+            android:id="@+id/logo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical"
+            android:layout_gravity="center_horizontal"
+            android:letterSpacing="0.12"
+            android:text="LIBRA"
+            android:textColor="#194D35"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_logo" />
+
 
     </LinearLayout>
 

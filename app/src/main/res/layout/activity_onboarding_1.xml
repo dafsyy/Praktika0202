@@ -5,20 +5,27 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F5EFE5"
-    android:padding="24dp">
+    android:padding="24dp"
+    >
 
     <!-- Логотип -->
     <TextView
         android:id="@+id/logo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:layout_marginStart="4dp"
+        android:drawablePadding="10dp"
+        android:gravity="center_vertical"
+        android:letterSpacing="0.12"
         android:text="LIBRA"
         android:textColor="#194D35"
-        android:textSize="25sp"
+        android:textSize="26sp"
         android:textStyle="bold"
-        android:letterSpacing="0.12"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        app:drawableStartCompat="@drawable/ic_logo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
     <!-- Пропустить -->
     <TextView

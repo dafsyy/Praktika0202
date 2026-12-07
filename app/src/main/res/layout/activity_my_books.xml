@@ -16,7 +16,7 @@
         android:scrollbars="none"
         android:clipToPadding="false"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/myBooksNavigation"
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -76,162 +76,18 @@
 
             <!-- Первая книга -->
 
+
+            <!-- Контейнер реальных бронирований -->
+
             <LinearLayout
+                android:id="@+id/reservationsContainer"
                 android:layout_width="match_parent"
-                android:layout_height="104dp"
-                android:layout_marginTop="22dp"
-                android:background="@drawable/bg_book_card"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="12dp">
-
-                <FrameLayout
-                    android:layout_width="90dp"
-                    android:layout_height="80dp"
-                    android:background="@drawable/bg_book_cover_outer"
-                    android:padding="9dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_book_cover_inner"
-                        android:gravity="center"
-                        android:text="КНИГА"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold"/>
-
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="14dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Мастер и Маргарита"
-                        android:textColor="#252A27"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:maxLines="1"/>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
-                        android:text="14 дней · Активно"
-                        android:textColor="#84908A"
-                        android:textSize="14sp"/>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <View
-                            android:layout_width="10dp"
-                            android:layout_height="10dp"
-                            android:background="@drawable/bg_status_dot"/>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="7dp"
-                            android:text="Доступна"
-                            android:textColor="#194D35"
-                            android:textSize="13sp"
-                            android:textStyle="bold"/>
-
-                    </LinearLayout>
-
-                </LinearLayout>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="vertical">
 
             </LinearLayout>
 
-            <!-- Вторая книга -->
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="104dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_book_card"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="12dp">
-
-                <FrameLayout
-                    android:layout_width="90dp"
-                    android:layout_height="80dp"
-                    android:background="@drawable/bg_book_cover_outer"
-                    android:padding="9dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_book_cover_inner"
-                        android:gravity="center"
-                        android:text="КНИГА"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold"/>
-
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="14dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Дюна"
-                        android:textColor="#252A27"
-                        android:textSize="15sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
-                        android:text="Завершено"
-                        android:textColor="#84908A"
-                        android:textSize="14sp"/>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <View
-                            android:layout_width="10dp"
-                            android:layout_height="10dp"
-                            android:background="@drawable/bg_status_dot"/>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="7dp"
-                            android:text="Завершено"
-                            android:textColor="#194D35"
-                            android:textSize="13sp"
-                            android:textStyle="bold"/>
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
 
             <!-- Карточка пользователя -->
 
@@ -245,9 +101,12 @@
                 android:padding="18dp">
 
                 <ImageView
+                    android:id="@+id/myBooksAvatar"
                     android:layout_width="68dp"
                     android:layout_height="68dp"
                     android:src="@drawable/ic_avatar_placeholder"
+                    android:scaleType="centerCrop"
+                    android:background="@drawable/ic_avatar_placeholder"
                     android:contentDescription="Аватар пользователя"/>
 
                 <LinearLayout
@@ -288,15 +147,17 @@
 
     <!-- Нижняя навигация -->
 
+
+
     <LinearLayout
-        android:id="@+id/myBooksNavigation"
+        android:id="@+id/bottomNavigation"
         android:layout_width="0dp"
-        android:layout_height="76dp"
+        android:layout_height="78dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginRight="10dp"
         android:background="@drawable/bg_bottom_navigation"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -304,6 +165,7 @@
         <!-- Каталог -->
 
         <LinearLayout
+            android:id="@+id/navCatalog"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -314,8 +176,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_catalog"
-                app:tint="#84908A"
-                android:contentDescription="Каталог"/>
+                app:tint="#84908A" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -323,13 +184,21 @@
                 android:layout_marginTop="5dp"
                 android:text="Каталог"
                 android:textColor="#84908A"
-                android:textSize="11sp"/>
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="62dp"
+                android:layout_height="3dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_navigation_indicator"
+                android:visibility="invisible" />
 
         </LinearLayout>
 
         <!-- Брони -->
 
         <LinearLayout
+            android:id="@+id/navBookings"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -340,8 +209,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_booking"
-                app:tint="#84908A"
-                android:contentDescription="Брони"/>
+                app:tint="#84908A" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -349,13 +217,21 @@
                 android:layout_marginTop="5dp"
                 android:text="Брони"
                 android:textColor="#84908A"
-                android:textSize="11sp"/>
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="62dp"
+                android:layout_height="3dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_navigation_indicator"
+                android:visibility="invisible" />
 
         </LinearLayout>
 
-        <!-- Профиль -->
+        <!-- Мои книги -->
 
         <LinearLayout
+            android:id="@+id/navProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -366,26 +242,26 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_profile"
-                app:tint="#194D35"
-                android:contentDescription="Профиль"/>
+                app:tint="#84908A" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="Профиль"
-                android:textColor="#194D35"
-                android:textSize="11sp"
-                android:textStyle="bold"/>
+                android:text="Мои книги"
+                android:textColor="#84908A"
+                android:textSize="13sp" />
 
             <View
-                android:layout_width="44dp"
+                android:layout_width="62dp"
                 android:layout_height="3dp"
-                android:layout_marginTop="3dp"
-                android:background="@drawable/bg_navigation_indicator"/>
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_navigation_indicator"
+                android:visibility="invisible" />
 
         </LinearLayout>
 
     </LinearLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

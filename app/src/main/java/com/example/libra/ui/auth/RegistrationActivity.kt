@@ -60,6 +60,7 @@ class RegistrationActivity : AppCompatActivity() {
     }
 
     private fun register() {
+
         val name = nameInput.text.toString().trim()
         val email = emailInput.text.toString().trim()
         val password = passwordInput.text.toString()
@@ -70,15 +71,18 @@ class RegistrationActivity : AppCompatActivity() {
             return
         }
 
-        if (email.isBlank() || !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email).matches()) {
+        if (email.isBlank() ||
+            !android.util.Patterns.EMAIL_ADDRESS
+                .matcher(email).matches()
+        ) {
             emailInput.error = "Введите корректную почту"
             emailInput.requestFocus()
             return
         }
 
         if (password.length < 8) {
-            passwordInput.error = "Пароль должен содержать не менее 8 символов"
+            passwordInput.error =
+                "Пароль должен содержать не менее 8 символов"
             passwordInput.requestFocus()
             return
         }
@@ -102,24 +106,30 @@ class RegistrationActivity : AppCompatActivity() {
             password = password
         ) { result ->
 
+            if (isFinishing || isDestroyed) return@register
+
             registerButton.isEnabled = true
             registerButton.text = "Зарегистрироваться"
 
             result.onSuccess {
                 Toast.makeText(
                     this,
-                    "Аккаунт успешно создан!",
-                    Toast.LENGTH_SHORT
+                    "Регистрация прошла успешно! Теперь войдите в аккаунт.",
+                    Toast.LENGTH_LONG
                 ).show()
 
-                val intent = Intent(this, MainActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+                val intent = Intent(
+                    this,
+                    AuthorizationActivity::class.java
+                )
+
+                intent.putExtra("registered_email", email)
 
                 startActivity(intent)
+                finish()
             }
-
             result.onFailure { error ->
+
                 Toast.makeText(
                     this,
                     error.message ?: "Ошибка регистрации",
@@ -129,14 +139,34 @@ class RegistrationActivity : AppCompatActivity() {
         }
     }
 
-    private fun openAuthorization() {
-        startActivity(
-            Intent(this, AuthorizationActivity::class.java)
+    private fun openMainScreen() {
+
+        val intent = Intent(
+            this,
+            MainActivity::class.java
         )
+
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+        startActivity(intent)
+    }
+
+    private fun openAuthorization() {
+
+        startActivity(
+            Intent(
+                this,
+                AuthorizationActivity::class.java
+            )
+        )
+
         finish()
     }
 
     private fun togglePasswordVisibility() {
+
         passwordVisible = !passwordVisible
 
         passwordInput.transformationMethod =
@@ -146,9 +176,15 @@ class RegistrationActivity : AppCompatActivity() {
                 PasswordTransformationMethod.getInstance()
             }
 
-        passwordInput.setSelection(passwordInput.text.length)
+        passwordInput.setSelection(
+            passwordInput.text.length
+        )
 
         passwordVisibility.contentDescription =
-            if (passwordVisible) "Скрыть пароль" else "Показать пароль"
+            if (passwordVisible) {
+                "Скрыть пароль"
+            } else {
+                "Показать пароль"
+            }
     }
 }

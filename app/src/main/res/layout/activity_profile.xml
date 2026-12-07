@@ -46,8 +46,9 @@
                 android:layout_height="112dp"
                 android:layout_gravity="center_horizontal"
                 android:contentDescription="Аватар пользователя"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_avatar_placeholder" />
+                android:background="@drawable/bg_avatar_circle"
+                android:clipToOutline="true"
+                android:scaleType="centerCrop" />
 
             <TextView
                 android:id="@+id/tvProfileName"
@@ -189,6 +190,12 @@
                 android:text="Каталог"
                 android:textColor="#89948A"
                 android:textSize="11sp" />
+            <View
+                android:layout_width="52dp"
+                android:layout_height="3dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_navigation_indicator"
+                android:visibility="invisible" />
         </LinearLayout>
 
         <LinearLayout
@@ -213,6 +220,12 @@
                 android:text="Брони"
                 android:textColor="#89948A"
                 android:textSize="11sp" />
+            <View
+                android:layout_width="52dp"
+                android:layout_height="3dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_navigation_indicator"
+                android:visibility="invisible" />
         </LinearLayout>
 
         <LinearLayout
@@ -234,7 +247,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="Профиль"
+                android:text="Мои книги"
                 android:textColor="#194D35"
                 android:textSize="11sp"
                 android:textStyle="bold" />

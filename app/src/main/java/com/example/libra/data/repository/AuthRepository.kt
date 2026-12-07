@@ -1,3 +1,4 @@
+
 package com.example.libra.data.repository
 
 import android.content.Context
@@ -7,7 +8,6 @@ import com.example.libra.data.remote.ApiConfig
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import java.io.OutputStreamWriter
 import java.util.concurrent.Executors
 
 data class AuthUser(
@@ -47,7 +47,6 @@ object AuthRepository {
     ) {
         executor.execute {
             val result = runCatching {
-
                 val username = generateUsername(email)
 
                 val registrationData = JSONObject().apply {
@@ -58,25 +57,12 @@ object AuthRepository {
                     put("passwordConfirm", password)
                 }
 
-                postRequest(
+                val record = postRequest(
                     "${ApiConfig.API_URL}collections/users/records",
                     registrationData
                 )
 
-                val loginData = JSONObject().apply {
-                    put("identity", email)
-                    put("password", password)
-                }
-
-                val response = postRequest(
-                    "${ApiConfig.API_URL}collections/users/auth-with-password",
-                    loginData
-                )
-
-                val user = parseUser(response)
-                saveSession(context, response, user)
-
-                user
+                parseRecord(record)
             }
 
             mainHandler.post {
@@ -84,6 +70,8 @@ object AuthRepository {
             }
         }
     }
+
+
 
     // АВТОРИЗАЦИЯ
 
@@ -107,6 +95,7 @@ object AuthRepository {
                 )
 
                 val user = parseUser(response)
+
                 saveSession(context, response, user)
 
                 user
@@ -118,7 +107,7 @@ object AuthRepository {
         }
     }
 
-    // ПРОВЕРКА И ОБНОВЛЕНИЕ СОХРАНЁННОЙ СЕССИИ
+    // ПРОВЕРКА СОХРАНЁННОЙ СЕССИИ
 
     fun refreshSession(
         context: Context,
@@ -137,13 +126,12 @@ object AuthRepository {
                 )
 
                 val user = parseUser(response)
+
                 saveSession(context, response, user)
 
                 user
             }
 
-// Удаляем сессию только если сервер явно
-// отклонил токен как недействительный.
             result.exceptionOrNull()?.let { error ->
                 if (error is ApiException &&
                     error.statusCode in 400..499
@@ -162,7 +150,10 @@ object AuthRepository {
 
     fun getToken(context: Context): String? {
         return context.applicationContext
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
             .getString(KEY_TOKEN, null)
     }
 
@@ -170,7 +161,10 @@ object AuthRepository {
 
     fun getSavedUser(context: Context): AuthUser? {
         val prefs = context.applicationContext
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
 
         val userId = prefs.getString(KEY_USER_ID, null)
             ?: return null
@@ -188,7 +182,10 @@ object AuthRepository {
 
     fun logout(context: Context) {
         context.applicationContext
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
             .edit()
             .clear()
             .apply()
@@ -219,7 +216,10 @@ object AuthRepository {
         val token = response.getString("token")
 
         context.applicationContext
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
             .edit()
             .putString(KEY_TOKEN, token)
             .putString(KEY_USER_ID, user.id)
@@ -230,11 +230,15 @@ object AuthRepository {
             .apply()
     }
 
-    // ПОЛУЧЕНИЕ ДАННЫХ ПОЛЬЗОВАТЕЛЯ ИЗ ОТВЕТА
+    // ПОЛУЧЕНИЕ ПОЛЬЗОВАТЕЛЯ ИЗ AUTH RESPONSE
 
     private fun parseUser(response: JSONObject): AuthUser {
-        val record = response.getJSONObject("record")
+        return parseRecord(response.getJSONObject("record"))
+    }
 
+    // ПОЛУЧЕНИЕ ПОЛЬЗОВАТЕЛЯ ИЗ RECORD
+
+    private fun parseRecord(record: JSONObject): AuthUser {
         return AuthUser(
             id = record.optString("id"),
             name = record.optString("name", ""),
@@ -244,7 +248,7 @@ object AuthRepository {
         )
     }
 
-    // HTTP POST ЗАПРОС
+    // HTTP POST
 
     private fun postRequest(
         requestUrl: String,
@@ -278,13 +282,10 @@ object AuthRepository {
                 )
             }
 
-            OutputStreamWriter(
-                connection.outputStream,
-                Charsets.UTF_8
-            ).use { writer ->
-                writer.write(data.toString())
-                writer.flush()
+            connection.outputStream.use {
+                it.write(data.toString().toByteArray(Charsets.UTF_8))
             }
+
             val responseCode = connection.responseCode
 
             val responseText = if (responseCode in 200..299) {
@@ -301,9 +302,9 @@ object AuthRepository {
                 val message = try {
                     val json = JSONObject(responseText)
                     val details = json.optJSONObject("data")
+                    val messages = mutableListOf<String>()
 
-                    if (details != null && details.length() > 0) {
-                        val messages = mutableListOf<String>()
+                    if (details != null) {
                         val keys = details.keys()
 
                         while (keys.hasNext()) {
@@ -316,23 +317,27 @@ object AuthRepository {
                                 )
                             }
                         }
+                    }
 
-                        if (messages.isNotEmpty()) {
-                            messages.joinToString("\n")
-                        } else {
-                            json.optString("message", "Ошибка сервера")
-                        }
+                    if (messages.isNotEmpty()) {
+                        messages.joinToString("\n")
                     } else {
                         json.optString("message", "Ошибка сервера")
                     }
-                } catch (_: Exception) {
+                } catch (e: Exception) {
                     responseText
                 }
 
                 throw ApiException(message, responseCode)
             }
 
-            return JSONObject(responseText)
+            // PocketBase возвращает 204 и пустое тело
+            // при успешной отправке письма.
+            return if (responseText.isBlank()) {
+                JSONObject()
+            } else {
+                JSONObject(responseText)
+            }
 
         } finally {
             connection.disconnect()
